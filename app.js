@@ -178,7 +178,7 @@ function filtered(){
   const q=$("search").value.toLowerCase(),st=$("filterStatus").value,as=$("filterAssigned").value;
   const t=todayStr(),tm=todayStr(1),in7=todayStr(7);
   return leads.filter(l=>{
-    if(view==="today" && !(l.next_follow_up && l.next_follow_up<=tm && l.status!=="Lost"))return false;
+    if(view==="today" && !(l.cake_date && l.cake_date<=tm && l.status!=="Lost"))return false;
     if(st && l.status!==st)return false;
     if(as && l.assigned!==as)return false;
     if(q && !JSON.stringify(l).toLowerCase().includes(q))return false;
@@ -187,8 +187,8 @@ function filtered(){
 }
 function render(){
   const t=todayStr(),tm=todayStr(1),in7=todayStr(7);
-  $("cToday").textContent=leads.filter(l=>l.next_follow_up&&l.next_follow_up<=t&&l.status!=="Lost").length;
-  $("cTomorrow").textContent=leads.filter(l=>l.next_follow_up===tm&&l.status!=="Lost").length;
+  $("cToday").textContent=leads.filter(l=>l.cake_date===t&&l.status!=="Lost").length;
+  $("cTomorrow").textContent=leads.filter(l=>l.cake_date===tm&&l.status!=="Lost").length;
   const rows=filtered();
   $("list").innerHTML=rows.length?rows.map(leadCard).join(""):'<p class="empty">No leads here yet. Add an enquiry to start.</p>';
   if(view==="calendar")renderCalendar();
