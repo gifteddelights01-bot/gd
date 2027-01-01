@@ -3,18 +3,22 @@
 <title>Gifted Delights CRM</title><link rel="stylesheet" href="styles.css"></head>
 <body>
 <header>
-  <div><h1>Gifted Delights CRM</h1><p>Manual leads, cake dates &amp; follow-ups</p></div>
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <div><h1>Gifted Delights</h1><p>Customer enquiries &amp; follow-ups</p></div>
+  </div>
   <div id="userBar" hidden><span id="userEmail"></span> <span id="userRole" class="badge"></span> <button id="logoutBtn" type="button">Log out</button></div>
 </header>
 
 <section id="loginView" class="login-wrap">
   <form id="loginForm" class="login-card">
-    <h2>Staff login</h2>
-    <p>Please log in to view customer enquiries.</p>
-    <label>Email<input id="loginEmail" type="email" required autocomplete="username"></label>
-    <label>Password<input id="loginPassword" type="password" required autocomplete="current-password"></label>
-    <button id="loginBtn" class="primary" type="submit">Log in</button>
-    <p><small>Only employees added by the admin can access the CRM.</small></p>
+    <span class="brand-mark large" aria-hidden="true"></span>
+    <h2>Welcome back</h2>
+    <p class="subtle">Log in to view customer enquiries.</p>
+    <label>Email<input id="loginEmail" type="email" required autocomplete="username" placeholder="you@example.com"></label>
+    <label>Password<input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Password"></label>
+    <button id="loginBtn" class="primary big" type="submit">Log in</button>
+    <p class="subtle small">Only employees added by the admin can access the CRM.</p>
     <p id="loginMessage" class="message" role="alert"></p>
   </form>
 </section>
@@ -22,36 +26,36 @@
 <div id="appView" hidden>
 <p id="appMessage" class="message app-message" role="alert"></p>
 <section class="cards">
-<div class="card"><b id="cToday">0</b><span>Follow-ups today / overdue</span></div>
-<div class="card"><b id="cTomorrow">0</b><span>Due tomorrow</span></div>
+<div class="card"><span>Follow-ups today</span><b id="cToday">0</b><small>including overdue</small></div>
+<div class="card"><span>Due tomorrow</span><b id="cTomorrow">0</b><small>plan ahead</small></div>
 </section>
-<nav class="tabs">
+<nav class="tabs" aria-label="Views">
 <button data-view="today" class="active">Today &amp; tomorrow</button>
 <button data-view="all">All leads</button>
 <button data-view="calendar">Calendar</button>
-<button data-view="admin" id="adminTab" hidden>Admin · Employees</button>
+<button data-view="admin" id="adminTab" hidden>Employees</button>
 </nav>
-<div class="toolbar"><input id="search" placeholder="Search name, phone, cake…">
-<select id="filterStatus"><option value="">All statuses</option></select>
-<select id="filterAssigned"><option value="">All assigned</option><option>Himani</option><option>Nitin bhai</option><option>Kunal</option></select>
-<button id="addBtn" class="primary">+ Add enquiry</button></div>
+<div class="toolbar"><input id="search" placeholder="Search name or number" aria-label="Search">
+<select id="filterStatus" aria-label="Status"><option value="">All statuses</option></select>
+<select id="filterAssigned" aria-label="Assigned"><option value="">All assigned</option><option>Himani</option><option>Nitin bhai</option><option>Kunal</option></select>
+<button id="addBtn" class="primary">Add enquiry</button></div>
 <main id="list"></main>
 <section id="calendarPanel" hidden>
   <div class="cal-head">
-    <button id="calPrev" type="button" aria-label="Previous month">‹ Prev</button>
+    <button id="calPrev" type="button" aria-label="Previous month">‹</button>
     <h2 id="calTitle"></h2>
     <button id="calToday" type="button">Today</button>
-    <button id="calNext" type="button" aria-label="Next month">Next ›</button>
+    <button id="calNext" type="button" aria-label="Next month">›</button>
   </div>
-  <p class="cal-legend"><span class="cal-dot cake"></span> Event date &nbsp; <span class="cal-dot follow"></span> Follow-up due</p>
+  <p class="cal-legend"><span class="cal-dot cake"></span> Event date &nbsp;&nbsp; <span class="cal-dot follow"></span> Follow-up due</p>
   <div class="cal-grid cal-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
   <div id="calGrid" class="cal-grid"></div>
   <div id="calDetail"></div>
 </section>
 
 <section id="adminPanel" hidden>
-  <h2>Employees &amp; roles</h2>
-  <p>Add an employee with their email and role. Set a temporary password here and share it with them. Deactivating or removing an employee immediately blocks CRM access.</p>
+  <h2>Employees</h2>
+  <p class="subtle">Add an employee with email and role. Deactivating or removing blocks CRM access immediately.</p>
   <form id="employeeForm" class="employee-form">
     <label>Name<input id="e_name" required placeholder="Himani"></label>
     <label>Email<input id="e_email" type="email" required placeholder="employee@example.com"></label>
@@ -67,19 +71,21 @@
 
 <dialog id="dlg"><form id="form" method="dialog">
 <h2 id="formTitle">Add enquiry</h2><input type="hidden" id="f_id">
-<label>Name*<input id="f_name" required></label>
-<label>Phone*<input id="f_phone" required inputmode="tel"></label>
-<label>Inquiry date<input id="f_inquiry_date" type="date"></label>
-<label>Cake date<input id="f_cake_date" type="date"></label>
-<label>Cake time<input id="f_cake_time" type="time"></label>
+<div class="form-grid">
+<label>Name<input id="f_name" required></label>
+<label>Phone<input id="f_phone" required inputmode="tel"></label>
+<label>Inquiry received<input id="f_inquiry_date" type="date"></label>
+<label>Event date<input id="f_cake_date" type="date"></label>
+<label>Event time<input id="f_cake_time" type="time"></label>
 <label>Status<select id="f_status"></select></label>
 <label>Assigned<select id="f_assigned"><option>Himani</option><option>Nitin bhai</option><option>Kunal</option></select></label>
-<label>Cake type<input id="f_cake_type" placeholder="Birthday / Anniversary…"></label>
+<label>Cake type<input id="f_cake_type" placeholder="Birthday / Anniversary"></label>
 <label>Flavour<input id="f_flavour"></label>
 <label>Size / weight<input id="f_size" placeholder="1 kg"></label>
 <label>Price ₹<input id="f_price" type="number" min="0"></label>
 <label>Advance ₹<input id="f_advance" type="number" min="0"></label>
 <label>Next follow-up<input id="f_next_follow_up" type="date"></label>
+</div>
 <label>Notes<textarea id="f_notes" rows="3"></textarea></label>
 <div class="actions"><button type="button" id="cancelBtn">Cancel</button><button class="primary" type="submit">Save</button></div>
 </form></dialog>

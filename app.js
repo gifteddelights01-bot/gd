@@ -186,18 +186,26 @@ const fmtDate=d=>{
   return isNaN(dt)?d:dt.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
 };
 function leadCard(l){
+  const details=[l.cake_type,l.flavour,l.size].filter(Boolean).join(" · ");
   return `
   <article class="lead">
-    <div>
-    <div><strong>Number: ${esc(l.phone||"-")}</strong> <span class="badge">${esc(l.status)}</span></div>
-    <div><strong>Inquiry received: ${esc(fmtDate(l.inquiry_date))}</strong></div>
-    <div><strong>Event / next meeting date: ${esc(fmtDate(l.cake_date))}${l.cake_time?" · "+esc(l.cake_time):""}</strong></div>
-    <small>${esc(l.name||"Unknown")} · Assigned: ${esc(l.assigned||"-")} · Follow-up: ${esc(fmtDate(l.next_follow_up))}</small><br>
-    <small>${esc([l.cake_type,l.flavour,l.size].filter(Boolean).join(" · "))}</small><br>
-    <small>Price ₹${+l.price||0} · Advance ₹${+l.advance||0}</small>
-    ${l.notes?`<p>${esc(l.notes)}</p>`:""}</div>
+    <div class="lead-top">
+      <span class="lead-name">${esc(l.name||"Unknown")}</span>
+      <span class="badge">${esc(l.status)}</span>
+    </div>
+    <div class="lead-rows">
+      <div class="lead-row"><span class="k">Number</span><span class="v">${esc(l.phone||"-")}</span></div>
+      <div class="lead-row"><span class="k">Inquiry received</span><span class="v">${esc(fmtDate(l.inquiry_date))}</span></div>
+      <div class="lead-row"><span class="k">Event date</span><span class="v">${esc(fmtDate(l.cake_date))}${l.cake_time?" · "+esc(l.cake_time):""}</span></div>
+    </div>
+    <div class="lead-meta">
+      <span>Assigned to ${esc(l.assigned||"-")} · Follow-up ${esc(fmtDate(l.next_follow_up))}</span>
+      ${details?`<span>${esc(details)}</span>`:""}
+      ${+l.price?`<span>Price ₹${(+l.price).toLocaleString("en-IN")}</span>`:""}
+    </div>
+    ${l.notes?`<p class="lead-notes">${esc(l.notes)}</p>`:""}
     <div class="lead-actions">
-      <a href="https://wa.me/${String(l.phone).replace(/\D/g,"")}" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="wa" href="https://wa.me/${String(l.phone).replace(/\D/g,"")}" target="_blank" rel="noopener">WhatsApp</a>
       <a href="tel:${esc(l.phone)}">Call</a>
       <button onclick="editLead('${l.id}')">Edit</button>
       ${["admin","manager"].includes(currentProfile?.role)?`<button onclick="deleteLead('${l.id}')">Delete</button>`:""}
@@ -227,7 +235,7 @@ function renderCalendar(){
     const cls=["cal-cell",ds===today?"today":"",ds===selectedDate?"selected":""].filter(Boolean).join(" ");
     html+=`<button type="button" class="${cls}" onclick="selectCalDate('${ds}')" aria-label="${ds}">
       <span class="cal-day">${day}</span>
-      <span class="cal-counts">${cakes?`<span class="cal-dot cake" title="Event date"></span>`:""}${follows?`<span class="cal-count follow" title="Follow-ups due">Follow-up ${follows}</span>`:""}</span>
+      <span class="cal-counts">${cakes?`<span class="cal-dot cake" title="Event date"></span>`:""}${follows?`<span class="cal-dot follow" title="Follow-up due"></span>`:""}</span>
     </button>`;
   }
   $("calGrid").innerHTML=html;
@@ -239,7 +247,7 @@ function renderCalendar(){
     <h3>${esc(nice)}</h3>
     <h4>Customers — event date</h4>
     <div class="cal-list">${cakes.length?cakes.map(leadCard).join(""):'<p class="empty">No customers with this event date.</p>'}</div>
-    <h4>Follow-up Follow-ups due (${follows.length})</h4>
+    <h4>Follow-ups due</h4>
     <div class="cal-list">${follows.length?follows.map(leadCard).join(""):'<p class="empty">No follow-ups due on this date.</p>'}</div>`;
 }
 window.selectCalDate=ds=>{selectedDate=ds;renderCalendar();};
