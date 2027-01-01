@@ -281,7 +281,7 @@ $("employeeForm").onsubmit=async e=>{
   e.target.reset();
   $("adminMessage").textContent=password
     ?"Employee added. Share the temporary password with them privately; ask them to change it after first login."
-    :"Employee added. Ask them to open the CRM and use “First time? Set your password” with this email.";
+    :"Employee added. Set a temporary password for them to log in.";
   await loadProfiles();
 };
 
@@ -305,12 +305,6 @@ $("loginForm").onsubmit=async e=>{
     return;
   }
   await enterApp(data.session.user);
-};
-$("toggleAuthBtn").onclick=()=>{
-  authMode=authMode==="login"?"signup":"login";
-  $("loginBtn").textContent=authMode==="signup"?"Set password & log in":"Log in";
-  $("toggleAuthBtn").textContent=authMode==="signup"?"Already have a password? Log in":"First time? Set your password";
-  $("loginMessage").textContent="";
 };
 $("logoutBtn").onclick=async()=>{
   if(supabaseClient)await supabaseClient.auth.signOut();

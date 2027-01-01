@@ -14,7 +14,6 @@
     <label>Email<input id="loginEmail" type="email" required autocomplete="username"></label>
     <label>Password<input id="loginPassword" type="password" required autocomplete="current-password"></label>
     <button id="loginBtn" class="primary" type="submit">Log in</button>
-    <button id="toggleAuthBtn" type="button">First time? Set your password</button>
     <p><small>Only employees added by the admin can access the CRM.</small></p>
     <p id="loginMessage" class="message" role="alert"></p>
   </form>
@@ -42,7 +41,7 @@
 <main id="list"></main>
 <section id="adminPanel" hidden>
   <h2>Employees &amp; roles</h2>
-  <p>Add an employee with their email and role. Set a temporary password here, or leave it blank and ask them to use “First time? Set your password” on the login screen with the same email. Deactivating or removing an employee immediately blocks CRM access.</p>
+  <p>Add an employee with their email and role. Set a temporary password here and share it with them. Deactivating or removing an employee immediately blocks CRM access.</p>
   <form id="employeeForm" class="employee-form">
     <label>Name<input id="e_name" required placeholder="Himani"></label>
     <label>Email<input id="e_email" type="email" required placeholder="employee@example.com"></label>
