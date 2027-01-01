@@ -11,6 +11,7 @@ let selectedDate=null; // YYYY-MM-DD
 const LEADS_CACHE_MS=60000;
 let leadsLoadedAt=0;
 let leadsLoading=null;
+let dailyStats=null; // null = not loaded yet; [] = empty/error, use leads fallback
 const $=id=>document.getElementById(id);
 const cfg=window.GD_CRM_CONFIG||{};
 const supabaseClient=(window.supabase&&cfg.supabaseUrl&&cfg.supabaseAnonKey)
@@ -67,6 +68,7 @@ function showLogin(message=""){
   profiles=[];
   leads=[];
   leadsLoadedAt=0;
+  dailyStats=null;
   $("appView").hidden=true;
   $("userBar").hidden=true;
   $("loginView").hidden=false;
@@ -151,10 +153,15 @@ async function loadLeads(force=false){
   if(leadsLoading)return leadsLoading; // dedupe concurrent loads
   leadsLoading=(async()=>{
     setAppMessage("Loading leads…");
-    const {data,error}=await supabaseClient
-      .from("leads")
-      .select("*")
-      .order("created_at",{ascending:false});
+    // Daily summary rides along with the leads load (same 60s cache, no polling).
+    const [leadsRes,statsRes]=await Promise.all([
+      supabaseClient.from("leads").select("*").order("created_at",{ascending:false}),
+      supabaseClient.from("daily_stats")
+        .select("stat_date,received,qualified,junk")
+        .order("stat_date",{ascending:false}).limit(14)
+    ]);
+    const {data,error}=leadsRes;
+    dailyStats=(!statsRes.error&&statsRes.data?.length)?statsRes.data:[];
     if(error){
       leads=[];
       leadsLoadedAt=0;
@@ -192,12 +199,42 @@ function render(){
   const rows=filtered();
   $("list").innerHTML=rows.length?rows.map(leadCard).join(""):'<p class="empty">No leads here yet. Add an enquiry to start.</p>';
   if(view==="calendar")renderCalendar();
+  renderDailyStats();
 }
 const fmtDate=d=>{
   if(!d)return "Not given";
   const dt=new Date(d+"T00:00:00");
   return isNaN(dt)?d:dt.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
 };
+function renderDailyStats(){
+  const el=$("dailyStats"); if(!el)return;
+  let rows;
+  if(dailyStats&&dailyStats.length){
+    rows=dailyStats.map(r=>({
+      date:r.stat_date,
+      received:r.received??"-",
+      qualified:r.qualified??"-",
+      junk:r.junk??"-"
+    }));
+  }else{
+    // Fallback (daily_stats empty/error): qualified = leads in CRM by enquiry
+    // date; received/junk are not known locally, so show "-".
+    const byDate={};
+    leads.forEach(l=>{if(l.inquiry_date)byDate[l.inquiry_date]=(byDate[l.inquiry_date]||0)+1;});
+    rows=Object.keys(byDate).sort().reverse().slice(0,14)
+      .map(date=>({date,received:"-",qualified:byDate[date],junk:"-"}));
+  }
+  el.innerHTML=rows.length?`
+    <table class="daily-table">
+      <thead><tr><th>Date</th><th>Inquiries received</th><th>Qualified</th><th>Not tried</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr>
+        <td>${esc(fmtDate(r.date))}</td>
+        <td>${esc(r.received)}</td>
+        <td>${esc(r.qualified)}</td>
+        <td>${esc(r.junk)}</td>
+      </tr>`).join("")}</tbody>
+    </table>`:'<p class="empty daily-empty">No daily summary yet.</p>';
+}
 function leadCard(l){
   const details=[l.cake_type,l.flavour,l.size].filter(Boolean).join(" · ");
   return `
