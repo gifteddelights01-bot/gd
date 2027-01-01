@@ -5,6 +5,8 @@ let currentUser=null;
 let currentProfile=null;
 let profiles=[];
 let authMode="login";
+let calCursor=null; // Date at 1st of displayed month
+let selectedDate=null; // YYYY-MM-DD
 const $=id=>document.getElementById(id);
 const cfg=window.GD_CRM_CONFIG||{};
 const supabaseClient=(window.supabase&&cfg.supabaseUrl&&cfg.supabaseAnonKey)
@@ -182,7 +184,11 @@ function render(){
   $("cCakes").textContent=leads.filter(l=>l.cake_date&&l.cake_date>=t&&l.cake_date<=in7&&l.status!=="Lost").length;
   $("cBalance").textContent="₹"+leads.filter(l=>l.status==="Booked").reduce((s,l)=>s+balance(l),0).toLocaleString("en-IN");
   const rows=filtered();
-  $("list").innerHTML=rows.length?rows.map(l=>`
+  $("list").innerHTML=rows.length?rows.map(leadCard).join(""):'<p class="empty">No leads here yet. Add an enquiry to start.</p>';
+  if(view==="calendar")renderCalendar();
+}
+function leadCard(l){
+  return `
   <article class="lead">
     <div><strong>${esc(l.name)}</strong> <span class="badge">${esc(l.status)}</span><br>
     <small>${esc(l.phone)} · Assigned: ${esc(l.assigned||"-")}</small><br>
@@ -196,8 +202,47 @@ function render(){
       <button onclick="editLead('${l.id}')">Edit</button>
       ${["admin","manager"].includes(currentProfile?.role)?`<button onclick="deleteLead('${l.id}')">Delete</button>`:""}
     </div>
-  </article>`).join(""):'<p class="empty">No leads here yet. Add an enquiry to start.</p>';
+  </article>`;
 }
+
+// ---------- Calendar view ----------
+const pad2=n=>String(n).padStart(2,"0");
+const dateStr=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+function renderCalendar(){
+  const now=new Date();
+  if(!calCursor)calCursor=new Date(now.getFullYear(),now.getMonth(),1);
+  if(!selectedDate)selectedDate=dateStr(now);
+  const y=calCursor.getFullYear(),m=calCursor.getMonth();
+  $("calTitle").textContent=calCursor.toLocaleString("en-IN",{month:"long",year:"numeric"});
+  const firstDow=new Date(y,m,1).getDay();
+  const daysInMonth=new Date(y,m+1,0).getDate();
+  const today=dateStr(now);
+  const active=leads.filter(l=>l.status!=="Lost");
+  let html="";
+  for(let i=0;i<firstDow;i++)html+='<span class="cal-cell empty-cell"></span>';
+  for(let day=1;day<=daysInMonth;day++){
+    const ds=`${y}-${pad2(m+1)}-${pad2(day)}`;
+    const cakes=active.filter(l=>l.cake_date===ds).length;
+    const follows=active.filter(l=>l.next_follow_up===ds).length;
+    const cls=["cal-cell",ds===today?"today":"",ds===selectedDate?"selected":""].filter(Boolean).join(" ");
+    html+=`<button type="button" class="${cls}" onclick="selectCalDate('${ds}')" aria-label="${ds}">
+      <span class="cal-day">${day}</span>
+      <span class="cal-counts">${cakes?`<span class="cal-count cake" title="Cakes needed">Cake ${cakes}</span>`:""}${follows?`<span class="cal-count follow" title="Follow-ups due">Follow-up ${follows}</span>`:""}</span>
+    </button>`;
+  }
+  $("calGrid").innerHTML=html;
+  const cakes=active.filter(l=>l.cake_date===selectedDate)
+    .sort((a,b)=>(a.cake_time||"").localeCompare(b.cake_time||""));
+  const follows=active.filter(l=>l.next_follow_up===selectedDate);
+  const nice=new Date(selectedDate+"T00:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("calDetail").innerHTML=`
+    <h3>${esc(nice)}</h3>
+    <h4>Cake Cakes needed (${cakes.length})</h4>
+    <div class="cal-list">${cakes.length?cakes.map(leadCard).join(""):'<p class="empty">No cakes needed on this date.</p>'}</div>
+    <h4>Follow-up Follow-ups due (${follows.length})</h4>
+    <div class="cal-list">${follows.length?follows.map(leadCard).join(""):'<p class="empty">No follow-ups due on this date.</p>'}</div>`;
+}
+window.selectCalDate=ds=>{selectedDate=ds;renderCalendar();};
 window.editLead=id=>{
   if(!currentUser)return;
   const l=leads.find(x=>x.id===id); if(!l)return;
@@ -253,12 +298,19 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
   view=b.dataset.view;
   document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));
   const admin=view==="admin"&&currentProfile?.role==="admin";
+  const calendar=view==="calendar";
   $("adminPanel").hidden=!admin;
-  $("list").hidden=admin;
+  $("calendarPanel").hidden=!calendar;
+  $("list").hidden=admin||calendar;
+  document.querySelector(".toolbar").hidden=admin||calendar;
   if(admin)renderEmployees(); else render();
 });
 ["search","filterStatus","filterAssigned"].forEach(id=>$(id).addEventListener("input",render));
 
+
+$("calPrev").onclick=()=>{if(!calCursor)calCursor=new Date();calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()-1,1);renderCalendar();};
+$("calNext").onclick=()=>{if(!calCursor)calCursor=new Date();calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()+1,1);renderCalendar();};
+$("calToday").onclick=()=>{const n=new Date();calCursor=new Date(n.getFullYear(),n.getMonth(),1);selectedDate=dateStr(n);renderCalendar();};
 
 $("employeeForm").onsubmit=async e=>{
   e.preventDefault();
