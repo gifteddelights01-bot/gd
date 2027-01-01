@@ -23,11 +23,20 @@ Open `index.html` in a browser, or serve the folder:
 python3 -m http.server 8000
 ```
 
-## Data
-First version stores leads in browser `localStorage` — no customer data is in this repo.
-For shared data, create a Supabase project, run `supabase/schema.sql`, enable Auth + RLS
-policies, then fill `config.js` with the project URL and **public anon key only**.
-Never commit service-role keys or other secrets.
+## Data, login & roles
+Leads live in Supabase (`public.leads`). The CRM requires Supabase Auth login;
+nobody can see leads with just the link. `config.js` holds only the project URL
+and publishable/anon key — RLS in `supabase/schema.sql` restricts data to active
+employees in `public.profiles`:
+- **admin** (Kunal): everything + Admin · Employees panel (add/remove/deactivate
+  employees, change roles)
+- **manager** (Nitin bhai): view/add/edit/delete leads
+- **sales** (Himani): view/add/edit leads
+
+Setup: run `supabase/schema.sql` in the Supabase SQL Editor (edit the three seed
+emails first), then each person opens the CRM and uses
+“First time? Set your password” with their added email — or the admin sets a
+temporary password for them in the Admin panel. Never commit service-role keys.
 
 ## Deploy on Netlify
 Connect this GitHub repo in Netlify. `netlify.toml` publishes the root folder with no build step.

@@ -11,3 +11,17 @@ main{padding:0 16px 24px;display:grid;gap:10px}
 .lead-actions{display:flex;gap:8px;align-items:start;flex-wrap:wrap}.lead-actions a{padding:10px;border:1px solid #d8c2cb;border-radius:10px;color:#7c2d4e;text-decoration:none}
 dialog{border:0;border-radius:16px;max-width:520px;width:92vw}form{display:grid;gap:10px}label{display:grid;gap:4px}
 .actions{display:flex;justify-content:flex-end;gap:8px}.empty{color:#7a6a70}
+header{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+#userBar{display:flex;gap:8px;align-items:center;font-size:14px}
+.login-wrap{display:grid;place-items:center;padding:32px 16px}
+.login-card{background:#fff;border:1px solid #f0d9e2;border-radius:16px;padding:22px;width:min(420px,100%);display:grid;gap:12px}
+.login-card h2,.login-card p{margin:0}
+.message{color:#a11;min-height:1.2em}
+.app-message{padding:12px 16px 0;margin:0}
+[hidden]{display:none!important}
+
+#adminPanel{margin:0 16px 24px;background:#fff;border:1px solid #f0d9e2;border-radius:14px;padding:16px}
+.employee-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
+.employee{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #f0d9e2;padding:12px 0}
+.employee-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.inactive{opacity:.55}

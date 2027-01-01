@@ -2,7 +2,26 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gifted Delights CRM</title><link rel="stylesheet" href="styles.css"></head>
 <body>
-<header><h1>Gifted Delights CRM</h1><p>Manual leads, cake dates &amp; follow-ups</p></header>
+<header>
+  <div><h1>Gifted Delights CRM</h1><p>Manual leads, cake dates &amp; follow-ups</p></div>
+  <div id="userBar" hidden><span id="userEmail"></span> <span id="userRole" class="badge"></span> <button id="logoutBtn" type="button">Log out</button></div>
+</header>
+
+<section id="loginView" class="login-wrap">
+  <form id="loginForm" class="login-card">
+    <h2>Staff login</h2>
+    <p>Please log in to view customer enquiries.</p>
+    <label>Email<input id="loginEmail" type="email" required autocomplete="username"></label>
+    <label>Password<input id="loginPassword" type="password" required autocomplete="current-password"></label>
+    <button id="loginBtn" class="primary" type="submit">Log in</button>
+    <button id="toggleAuthBtn" type="button">First time? Set your password</button>
+    <p><small>Only employees added by the admin can access the CRM.</small></p>
+    <p id="loginMessage" class="message" role="alert"></p>
+  </form>
+</section>
+
+<div id="appView" hidden>
+<p id="appMessage" class="message app-message" role="alert"></p>
 <section class="cards">
 <div class="card"><b id="cToday">0</b><span>Follow-ups today / overdue</span></div>
 <div class="card"><b id="cTomorrow">0</b><span>Due tomorrow</span></div>
@@ -14,12 +33,29 @@
 <button data-view="all">All leads</button>
 <button data-view="cakes">Upcoming cakes</button>
 <button data-view="booked">Booked</button>
+<button data-view="admin" id="adminTab" hidden>Admin · Employees</button>
 </nav>
 <div class="toolbar"><input id="search" placeholder="Search name, phone, cake…">
 <select id="filterStatus"><option value="">All statuses</option></select>
 <select id="filterAssigned"><option value="">All assigned</option><option>Himani</option><option>Nitin bhai</option><option>Kunal</option></select>
 <button id="addBtn" class="primary">+ Add enquiry</button></div>
 <main id="list"></main>
+<section id="adminPanel" hidden>
+  <h2>Employees &amp; roles</h2>
+  <p>Add an employee with their email and role. Set a temporary password here, or leave it blank and ask them to use “First time? Set your password” on the login screen with the same email. Deactivating or removing an employee immediately blocks CRM access.</p>
+  <form id="employeeForm" class="employee-form">
+    <label>Name<input id="e_name" required placeholder="Himani"></label>
+    <label>Email<input id="e_email" type="email" required placeholder="employee@example.com"></label>
+    <label>Role<select id="e_role"><option value="sales">Sales</option><option value="manager">Manager</option><option value="admin">Admin</option></select></label>
+    <label>Temporary password (optional)<input id="e_password" type="password" minlength="8" autocomplete="new-password" placeholder="Min. 8 characters"></label>
+    <button class="primary" type="submit">Add employee</button>
+  </form>
+  <p id="adminMessage" class="message" role="alert"></p>
+  <div id="employeeList"></div>
+</section>
+
+</div>
+
 <dialog id="dlg"><form id="form" method="dialog">
 <h2 id="formTitle">Add enquiry</h2><input type="hidden" id="f_id">
 <label>Name*<input id="f_name" required></label>
@@ -38,5 +74,6 @@
 <label>Notes<textarea id="f_notes" rows="3"></textarea></label>
 <div class="actions"><button type="button" id="cancelBtn">Cancel</button><button class="primary" type="submit">Save</button></div>
 </form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script><script src="app.js"></script>
 </body></html>
