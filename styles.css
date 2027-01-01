@@ -1,14 +1,14 @@
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f7fbf3;color:#24331f}
-header{padding:20px;background:#6f8f5a;color:#fff}header h1{margin:0}header p{margin:4px 0 0;opacity:.9}
+header{padding:20px;background:#4e6b3a;color:#fff}header h1{margin:0}header p{margin:4px 0 0;opacity:.9}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:16px}
-.card{background:#fff;border:1px solid #dfe8c8;border-radius:14px;padding:14px}.card b{display:block;font-size:28px;color:#6f8f5a}
+.card{background:#fff;border:1px solid #dfe8c8;border-radius:14px;padding:14px}.card b{display:block;font-size:28px;color:#4e6b3a}
 .tabs,.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 12px}
 button,input,select,textarea{font:inherit;padding:10px;border:1px solid #c9d6a8;border-radius:10px;background:#fff}
-button{cursor:pointer}.tabs button.active,.primary{background:#6f8f5a;color:#fff;border-color:#6f8f5a}
+button{cursor:pointer}.tabs button.active,.primary{background:#4e6b3a;color:#fff;border-color:#4e6b3a}
 main{padding:0 16px 24px;display:grid;gap:10px}
 .lead{background:#fff;border:1px solid #dfe8c8;border-radius:14px;padding:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.badge{background:#eef3d8;color:#6f8f5a;border-radius:999px;padding:2px 8px;font-size:12px}
-.lead-actions{display:flex;gap:8px;align-items:start;flex-wrap:wrap}.lead-actions a{padding:10px;border:1px solid #c9d6a8;border-radius:10px;color:#6f8f5a;text-decoration:none}
+.badge{background:#eef3d8;color:#4e6b3a;border-radius:999px;padding:2px 8px;font-size:12px}
+.lead-actions{display:flex;gap:8px;align-items:start;flex-wrap:wrap}.lead-actions a{padding:10px;border:1px solid #c9d6a8;border-radius:10px;color:#4e6b3a;text-decoration:none}
 dialog{border:0;border-radius:16px;max-width:520px;width:92vw}form{display:grid;gap:10px}label{display:grid;gap:4px}
 .actions{display:flex;justify-content:flex-end;gap:8px}.empty{color:#6b7a5e}
 header{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
@@ -26,4 +26,4 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;fl
 .employee-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .inactive{opacity:.55}
 
-header{background:linear-gradient(135deg,#a8c686,#6f8f5a);color:#fff;border-bottom:4px solid #c9a227}.card b{color:#6f8f5a}.tabs button.active,.primary{background:#c9a227;border-color:#c9a227;color:#fff}.badge{background:#eef3d8;color:#5a743f;border:1px solid #c9a227}
+header{background:linear-gradient(135deg,#5f7f4a,#4e6b3a);color:#fff;border-bottom:4px solid #c9a227}.card b{color:#4e6b3a}.tabs button.active,.primary{background:#c9a227;border-color:#c9a227;color:#fff}.badge{background:#eef3d8;color:#5a743f;border:1px solid #c9a227}
