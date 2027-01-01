@@ -24,14 +24,10 @@
 <section class="cards">
 <div class="card"><b id="cToday">0</b><span>Follow-ups today / overdue</span></div>
 <div class="card"><b id="cTomorrow">0</b><span>Due tomorrow</span></div>
-<div class="card"><b id="cCakes">0</b><span>Cakes in 7 days</span></div>
-<div class="card"><b id="cBalance">₹0</b><span>Booked balance due</span></div>
 </section>
 <nav class="tabs">
 <button data-view="today" class="active">Today &amp; tomorrow</button>
 <button data-view="all">All leads</button>
-<button data-view="cakes">Upcoming cakes</button>
-<button data-view="booked">Booked</button>
 <button data-view="calendar">Calendar</button>
 <button data-view="admin" id="adminTab" hidden>Admin · Employees</button>
 </nav>
@@ -47,7 +43,7 @@
     <button id="calToday" type="button">Today</button>
     <button id="calNext" type="button" aria-label="Next month">Next ›</button>
   </div>
-  <p class="cal-legend"><span class="cal-dot cake"></span> Cake needed &nbsp; <span class="cal-dot follow"></span> Follow-up due</p>
+  <p class="cal-legend"><span class="cal-dot cake"></span> Event date &nbsp; <span class="cal-dot follow"></span> Follow-up due</p>
   <div class="cal-grid cal-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
   <div id="calGrid" class="cal-grid"></div>
   <div id="calDetail"></div>

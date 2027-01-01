@@ -1,4 +1,4 @@
-const STATUSES=["New","Qualified","Price Sent","Follow-up","Booked","Lost"];
+const STATUSES=["New","Qualified","Price Sent","Follow-up","Lost"];
 let leads=[];
 let view="today";
 let currentUser=null;
@@ -14,7 +14,6 @@ const supabaseClient=(window.supabase&&cfg.supabaseUrl&&cfg.supabaseAnonKey)
   : null;
 
 const todayStr=(offset=0)=>{const d=new Date();d.setDate(d.getDate()+offset);return d.toISOString().slice(0,10)};
-const balance=l=>Math.max(0,(+l.price||0)-(+l.advance||0));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const orNull=v=>v===""||v==null?null:v;
 
@@ -34,13 +33,11 @@ function fromDb(row){
     size:row.size??"",
     price:+row.price||0,
     advance:+row.advance||0,
-    balance:row.balance==null?balance(row):+row.balance,
     next_follow_up:row.next_follow_up??"",
     notes:row.notes??""
   };
 }
 // Existing UI field names -> live Supabase table columns.
-// balance is generated in Postgres, so it is never sent.
 function toDb(lead){
   return {
     customer_name:lead.name,
@@ -155,7 +152,7 @@ async function loadLeads(){
     setAppMessage("Could not load leads from Supabase. Please check login / RLS policy and try again. ("+error.message+")");
     return;
   }
-  leads=(data||[]).map(fromDb);
+  leads=(data||[]).map(fromDb).filter(l=>l.status!=="Booked");
   setAppMessage("");
   render();
 }
@@ -169,8 +166,6 @@ function filtered(){
   const t=todayStr(),tm=todayStr(1),in7=todayStr(7);
   return leads.filter(l=>{
     if(view==="today" && !(l.next_follow_up && l.next_follow_up<=tm && l.status!=="Lost"))return false;
-    if(view==="cakes" && !(l.cake_date && l.cake_date>=t && l.cake_date<=in7 && l.status!=="Lost"))return false;
-    if(view==="booked" && l.status!=="Booked")return false;
     if(st && l.status!==st)return false;
     if(as && l.assigned!==as)return false;
     if(q && !JSON.stringify(l).toLowerCase().includes(q))return false;
@@ -181,8 +176,6 @@ function render(){
   const t=todayStr(),tm=todayStr(1),in7=todayStr(7);
   $("cToday").textContent=leads.filter(l=>l.next_follow_up&&l.next_follow_up<=t&&l.status!=="Lost").length;
   $("cTomorrow").textContent=leads.filter(l=>l.next_follow_up===tm&&l.status!=="Lost").length;
-  $("cCakes").textContent=leads.filter(l=>l.cake_date&&l.cake_date>=t&&l.cake_date<=in7&&l.status!=="Lost").length;
-  $("cBalance").textContent="₹"+leads.filter(l=>l.status==="Booked").reduce((s,l)=>s+balance(l),0).toLocaleString("en-IN");
   const rows=filtered();
   $("list").innerHTML=rows.length?rows.map(leadCard).join(""):'<p class="empty">No leads here yet. Add an enquiry to start.</p>';
   if(view==="calendar")renderCalendar();
@@ -201,7 +194,7 @@ function leadCard(l){
     <div><strong>Event / next meeting date: ${esc(fmtDate(l.cake_date))}${l.cake_time?" · "+esc(l.cake_time):""}</strong></div>
     <small>${esc(l.name||"Unknown")} · Assigned: ${esc(l.assigned||"-")} · Follow-up: ${esc(fmtDate(l.next_follow_up))}</small><br>
     <small>${esc([l.cake_type,l.flavour,l.size].filter(Boolean).join(" · "))}</small><br>
-    <small>Price ₹${+l.price||0} · Advance ₹${+l.advance||0} · Balance ₹${balance(l)}</small>
+    <small>Price ₹${+l.price||0} · Advance ₹${+l.advance||0}</small>
     ${l.notes?`<p>${esc(l.notes)}</p>`:""}</div>
     <div class="lead-actions">
       <a href="https://wa.me/${String(l.phone).replace(/\D/g,"")}" target="_blank" rel="noopener">WhatsApp</a>
@@ -234,7 +227,7 @@ function renderCalendar(){
     const cls=["cal-cell",ds===today?"today":"",ds===selectedDate?"selected":""].filter(Boolean).join(" ");
     html+=`<button type="button" class="${cls}" onclick="selectCalDate('${ds}')" aria-label="${ds}">
       <span class="cal-day">${day}</span>
-      <span class="cal-counts">${cakes?`<span class="cal-count cake" title="Cakes needed">Cake ${cakes}</span>`:""}${follows?`<span class="cal-count follow" title="Follow-ups due">Follow-up ${follows}</span>`:""}</span>
+      <span class="cal-counts">${cakes?`<span class="cal-dot cake" title="Event date"></span>`:""}${follows?`<span class="cal-count follow" title="Follow-ups due">Follow-up ${follows}</span>`:""}</span>
     </button>`;
   }
   $("calGrid").innerHTML=html;
@@ -244,8 +237,8 @@ function renderCalendar(){
   const nice=new Date(selectedDate+"T00:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   $("calDetail").innerHTML=`
     <h3>${esc(nice)}</h3>
-    <h4>Cake Cakes needed (${cakes.length})</h4>
-    <div class="cal-list">${cakes.length?cakes.map(leadCard).join(""):'<p class="empty">No cakes needed on this date.</p>'}</div>
+    <h4>Customers — event date</h4>
+    <div class="cal-list">${cakes.length?cakes.map(leadCard).join(""):'<p class="empty">No customers with this event date.</p>'}</div>
     <h4>Follow-up Follow-ups due (${follows.length})</h4>
     <div class="cal-list">${follows.length?follows.map(leadCard).join(""):'<p class="empty">No follow-ups due on this date.</p>'}</div>`;
 }
