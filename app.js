@@ -7,6 +7,10 @@ let profiles=[];
 let authMode="login";
 let calCursor=null; // Date at 1st of displayed month
 let selectedDate=null; // YYYY-MM-DD
+// API throttling: reuse cached leads for 60s to save Netlify/Supabase limits.
+const LEADS_CACHE_MS=60000;
+let leadsLoadedAt=0;
+let leadsLoading=null;
 const $=id=>document.getElementById(id);
 const cfg=window.GD_CRM_CONFIG||{};
 const supabaseClient=(window.supabase&&cfg.supabaseUrl&&cfg.supabaseAnonKey)
@@ -62,6 +66,7 @@ function showLogin(message=""){
   currentProfile=null;
   profiles=[];
   leads=[];
+  leadsLoadedAt=0;
   $("appView").hidden=true;
   $("userBar").hidden=true;
   $("loginView").hidden=false;
@@ -139,22 +144,30 @@ window.removeEmployee=async email=>{
   if(!error)await loadProfiles();
 };
 
-async function loadLeads(){
+async function loadLeads(force=false){
   if(!supabaseClient||!currentUser)return;
-  setAppMessage("Loading leads…");
-  const {data,error}=await supabaseClient
-    .from("leads")
-    .select("*")
-    .order("created_at",{ascending:false});
-  if(error){
-    leads=[];
+  // Cache: no refetch within 60s unless forced (e.g. after save/delete).
+  if(!force&&leadsLoadedAt&&Date.now()-leadsLoadedAt<LEADS_CACHE_MS){render();return;}
+  if(leadsLoading)return leadsLoading; // dedupe concurrent loads
+  leadsLoading=(async()=>{
+    setAppMessage("Loading leads…");
+    const {data,error}=await supabaseClient
+      .from("leads")
+      .select("*")
+      .order("created_at",{ascending:false});
+    if(error){
+      leads=[];
+      leadsLoadedAt=0;
+      render();
+      setAppMessage("Could not load leads from Supabase. Please check login / RLS policy and try again. ("+error.message+")");
+      return;
+    }
+    leads=(data||[]).map(fromDb).filter(l=>l.status!=="Booked");
+    leadsLoadedAt=Date.now();
+    setAppMessage("");
     render();
-    setAppMessage("Could not load leads from Supabase. Please check login / RLS policy and try again. ("+error.message+")");
-    return;
-  }
-  leads=(data||[]).map(fromDb).filter(l=>l.status!=="Booked");
-  setAppMessage("");
-  render();
+  })();
+  try{await leadsLoading;}finally{leadsLoading=null;}
 }
 
 function initFilters(){
@@ -265,6 +278,7 @@ window.deleteLead=async id=>{
   const {error}=await supabaseClient.from("leads").delete().eq("id",id);
   if(error){setAppMessage("Could not delete lead. ("+error.message+")");return;}
   leads=leads.filter(l=>l.id!==id);
+  leadsLoadedAt=Date.now(); // local cache is current; no refetch needed
   setAppMessage("");
   render();
 };
@@ -298,6 +312,7 @@ $("form").onsubmit=async e=>{
   const saved=fromDb(result.data);
   const i=leads.findIndex(l=>l.id===saved.id);
   if(i>=0)leads[i]=saved; else leads.unshift(saved);
+  leadsLoadedAt=Date.now(); // local cache is current; no refetch needed
   $("dlg").close();
   setAppMessage("");
   render();
@@ -313,7 +328,10 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
   document.querySelector(".toolbar").hidden=admin||calendar;
   if(admin)renderEmployees(); else render();
 });
-["search","filterStatus","filterAssigned"].forEach(id=>$(id).addEventListener("input",render));
+// Debounce search/filter 300ms; rendering is local-only (no API call).
+let filterTimer=null;
+const debouncedRender=()=>{clearTimeout(filterTimer);filterTimer=setTimeout(render,300);};
+["search","filterStatus","filterAssigned"].forEach(id=>$(id).addEventListener("input",debouncedRender));
 
 
 $("calPrev").onclick=()=>{if(!calCursor)calCursor=new Date();calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()-1,1);renderCalendar();};
