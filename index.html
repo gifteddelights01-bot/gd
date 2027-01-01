@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gifted Delights CRM</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<header><h1>Gifted Delights CRM</h1><p>Manual leads, cake dates &amp; follow-ups</p></header>
+<section class="cards">
+<div class="card"><b id="cToday">0</b><span>Follow-ups today / overdue</span></div>
+<div class="card"><b id="cTomorrow">0</b><span>Due tomorrow</span></div>
+<div class="card"><b id="cCakes">0</b><span>Cakes in 7 days</span></div>
+<div class="card"><b id="cBalance">₹0</b><span>Booked balance due</span></div>
+</section>
+<nav class="tabs">
+<button data-view="today" class="active">Today &amp; tomorrow</button>
+<button data-view="all">All leads</button>
+<button data-view="cakes">Upcoming cakes</button>
+<button data-view="booked">Booked</button>
+</nav>
+<div class="toolbar"><input id="search" placeholder="Search name, phone, cake…">
+<select id="filterStatus"><option value="">All statuses</option></select>
+<select id="filterAssigned"><option value="">All assigned</option><option>Himani</option><option>Nitin bhai</option><option>Kunal</option></select>
+<button id="addBtn" class="primary">+ Add enquiry</button></div>
+<main id="list"></main>
+<dialog id="dlg"><form id="form" method="dialog">
+<h2 id="formTitle">Add enquiry</h2><input type="hidden" id="f_id">
+<label>Name*<input id="f_name" required></label>
+<label>Phone*<input id="f_phone" required inputmode="tel"></label>
+<label>Inquiry date<input id="f_inquiry_date" type="date"></label>
+<label>Cake date<input id="f_cake_date" type="date"></label>
+<label>Cake time<input id="f_cake_time" type="time"></label>
+<label>Status<select id="f_status"></select></label>
+<label>Assigned<select id="f_assigned"><option>Himani</option><option>Nitin bhai</option><option>Kunal</option></select></label>
+<label>Cake type<input id="f_cake_type" placeholder="Birthday / Anniversary…"></label>
+<label>Flavour<input id="f_flavour"></label>
+<label>Size / weight<input id="f_size" placeholder="1 kg"></label>
+<label>Price ₹<input id="f_price" type="number" min="0"></label>
+<label>Advance ₹<input id="f_advance" type="number" min="0"></label>
+<label>Next follow-up<input id="f_next_follow_up" type="date"></label>
+<label>Notes<textarea id="f_notes" rows="3"></textarea></label>
+<div class="actions"><button type="button" id="cancelBtn">Cancel</button><button class="primary" type="submit">Save</button></div>
+</form></dialog>
+<script src="config.js"></script><script src="app.js"></script>
+</body></html>
