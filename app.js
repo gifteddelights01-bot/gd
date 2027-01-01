@@ -187,12 +187,19 @@ function render(){
   $("list").innerHTML=rows.length?rows.map(leadCard).join(""):'<p class="empty">No leads here yet. Add an enquiry to start.</p>';
   if(view==="calendar")renderCalendar();
 }
+const fmtDate=d=>{
+  if(!d)return "Not given";
+  const dt=new Date(d+"T00:00:00");
+  return isNaN(dt)?d:dt.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+};
 function leadCard(l){
   return `
   <article class="lead">
-    <div><strong>${esc(l.name)}</strong> <span class="badge">${esc(l.status)}</span><br>
-    <small>${esc(l.phone)} · Assigned: ${esc(l.assigned||"-")}</small><br>
-    <small>Inquiry: ${esc(l.inquiry_date||"-")} · Cake: ${esc(l.cake_date||"-")} ${esc(l.cake_time||"")} · Follow-up: ${esc(l.next_follow_up||"-")}</small><br>
+    <div>
+    <div><strong>Number: ${esc(l.phone||"-")}</strong> <span class="badge">${esc(l.status)}</span></div>
+    <div><strong>Inquiry received: ${esc(fmtDate(l.inquiry_date))}</strong></div>
+    <div><strong>Event / next meeting date: ${esc(fmtDate(l.cake_date))}${l.cake_time?" · "+esc(l.cake_time):""}</strong></div>
+    <small>${esc(l.name||"Unknown")} · Assigned: ${esc(l.assigned||"-")} · Follow-up: ${esc(fmtDate(l.next_follow_up))}</small><br>
     <small>${esc([l.cake_type,l.flavour,l.size].filter(Boolean).join(" · "))}</small><br>
     <small>Price ₹${+l.price||0} · Advance ₹${+l.advance||0} · Balance ₹${balance(l)}</small>
     ${l.notes?`<p>${esc(l.notes)}</p>`:""}</div>
